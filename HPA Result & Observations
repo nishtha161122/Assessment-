@@ -1,0 +1,61 @@
+**Observed HPA Behavior**
+
+#Initial State
+kubectl get hpa
+
+Metric	                  Value
+Current Replicas	          2
+CPU Utilization	          ~15–25%
+Scaling Action	           None
+
+#During High Load
+
+After sustained traffic for ~1–2 minutes:
+kubectl get hpa
+
+Metric	              Value
+CPU Utilization	      75–85%
+Replicas Scaled To	  4–5
+Scaling Action	      Scale Up
+
+Additional pods were created automatically to handle the increased load.
+
+kubectl get pods
+Confirmed that new Flask pods were running and serving traffic.
+
+#After Load Removal
+Once traffic was stopped: Ctrl + C
+After ~2–3 minutes:
+
+Metric	                 Value
+CPU Utilization	         <30%
+Replicas Reduced To	      2
+Scaling Action	         Scale Down
+
+HPA successfully reduced the number of replicas, conserving resources.
+
+## Issues Encountered & Fixes
+
+Issue 1: HPA Not Scaling Initially
+Cause: Metrics server was not enabled in Minikube.
+Fix: minikube addons enable metrics-server
+
+Issue 2: CPU Metrics Not Visible
+Cause: Resource requests were not defined in the deployment YAML.
+Fix: Added CPU requests and limits in flask-deployment.yaml.
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: "250Mi"
+  limits:
+    cpu: "500m"
+    memory: "500Mi"
+
+## Final Observations
+
+1. HPA responded correctly to CPU load
+2. Scaling was smooth with no downtime
+3. Minimum replica count ensured availability
+4. Resource limits prevented pod overconsumption
+5. Autoscaling significantly improved application resilience
